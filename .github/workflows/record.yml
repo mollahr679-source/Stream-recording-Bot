@@ -1,0 +1,48 @@
+name: Record Live Stream
+
+on:
+  workflow_dispatch:
+    inputs:
+      stream_url:
+        description: "Stream URL (.m3u8 or .mpd)"
+        required: true
+        type: string
+      title:
+        description: "Recording title"
+        required: false
+        default: "recording"
+        type: string
+      drm_key:
+        description: "DRM decryption key (optional)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: pip install requests
+
+      - name: Run recorder
+        env:
+          STREAM_URL: ${{ inputs.stream_url }}
+          TITLE: ${{ inputs.title }}
+          DRM_KEY: ${{ inputs.drm_key }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_REPO: ${{ github.repository }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python recorder.py
